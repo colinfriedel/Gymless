@@ -8,14 +8,20 @@
 
 /* Begin PBXBuildFile section */
 		038A89A44D24F27F779DE371 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F36EF98F8D5EC790E48013 /* TodayView.swift */; };
+		0763A158A1DC6A59F503C91C /* NameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF2531E447E1EA4906362F4 /* NameRules.swift */; };
 		0789C487BEBD20323BB9625B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C7FC57C88ECF8565B993C40D /* PrivacyInfo.xcprivacy */; };
+		1D4B1D44A07B60F3EFE5A582 /* FriendsDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAEC62FE0C761E742A97CD16 /* FriendsDirectory.swift */; };
+		202ABFB7F709FDCAFE291404 /* NameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF2531E447E1EA4906362F4 /* NameRules.swift */; };
 		288D2CE36AF7C7A941B9B497 /* EntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC811AA0E511CEC0B8CE969 /* EntrySheet.swift */; };
 		30619DEAED22FDA409B4146A /* FriendsService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD379BE367FF7CFE4B05886 /* FriendsService.swift */; };
 		32F6DD2B47EF6366BD4818CC /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89336CBA8773A70097F7C70 /* Models.swift */; };
 		39B0B7CB95044F252D4DF82E /* StayFitApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1535844AE549203124CB0727 /* StayFitApp.swift */; };
+		47CEAFC4443FA68A4977A742 /* NameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF2531E447E1EA4906362F4 /* NameRules.swift */; };
 		48B3FD125980CF8F97865503 /* LegacyMigration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61EE8F092CBB36C2CC898AA9 /* LegacyMigration.swift */; };
 		500874CC756E01CD30DB3CFB /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ED9B1D00E41C435A92E4C55 /* Reminders.swift */; };
 		52CC56F687E775F9B3507A6D /* FriendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C2D69CBEC41DAB5F88EFD368 /* FriendsView.swift */; };
+		569933F7E334D436BC6D0F27 /* AddFriendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7EAB11DF643DEDA6B933170 /* AddFriendsView.swift */; };
+		57B469B2A986694EE068AEEC /* NameRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39180C563D97D94E9519C7C /* NameRulesTests.swift */; };
 		602CE22B1409139BE23034CC /* GoalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */; };
 		63D70E1095A81A3886CFF3D2 /* StayFitWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E2D5F628376C56F1B040ABCE /* StayFitWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		81528DF1D8E724B086A04CCF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89336CBA8773A70097F7C70 /* Models.swift */; };
@@ -88,9 +94,13 @@
 		C2D69CBEC41DAB5F88EFD368 /* FriendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsView.swift; sourceTree = "<group>"; };
 		C7FC57C88ECF8565B993C40D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		C89336CBA8773A70097F7C70 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		CAEC62FE0C761E742A97CD16 /* FriendsDirectory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FriendsDirectory.swift; sourceTree = "<group>"; };
 		CF70340E7190CEEC410F5986 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		D57C274D572AF629A1DAF889 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		D7EAB11DF643DEDA6B933170 /* AddFriendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFriendsView.swift; sourceTree = "<group>"; };
 		E2D5F628376C56F1B040ABCE /* StayFitWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = StayFitWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		E39180C563D97D94E9519C7C /* NameRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameRulesTests.swift; sourceTree = "<group>"; };
+		ECF2531E447E1EA4906362F4 /* NameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameRules.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -98,11 +108,13 @@
 			isa = PBXGroup;
 			children = (
 				50DFF0E118EF2A5A5029CE8A /* ActivityViews.swift */,
+				D7EAB11DF643DEDA6B933170 /* AddFriendsView.swift */,
 				3A28BF445AEC117DE0F6A30C /* Assets.xcassets */,
 				7527F35F9525EF78C474E571 /* Backup.swift */,
 				331213CAE572B605C8E4A19E /* CelebrationView.swift */,
 				7B2526FAC8ACDAA7CBCCE158 /* DemoData.swift */,
 				1AC811AA0E511CEC0B8CE969 /* EntrySheet.swift */,
+				CAEC62FE0C761E742A97CD16 /* FriendsDirectory.swift */,
 				0BD379BE367FF7CFE4B05886 /* FriendsService.swift */,
 				C2D69CBEC41DAB5F88EFD368 /* FriendsView.swift */,
 				4D8FF8BAC9833F1B67D74BEF /* HistoryView.swift */,
@@ -127,6 +139,7 @@
 			children = (
 				5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */,
 				C89336CBA8773A70097F7C70 /* Models.swift */,
+				ECF2531E447E1EA4906362F4 /* NameRules.swift */,
 			);
 			path = Shared;
 			sourceTree = "<group>";
@@ -156,6 +169,7 @@
 			isa = PBXGroup;
 			children = (
 				23B1237570AE870A728E5FF0 /* GoalEngineTests.swift */,
+				E39180C563D97D94E9519C7C /* NameRulesTests.swift */,
 			);
 			path = Tests;
 			sourceTree = "<group>";
@@ -290,6 +304,7 @@
 			files = (
 				602CE22B1409139BE23034CC /* GoalEngine.swift in Sources */,
 				81528DF1D8E724B086A04CCF /* Models.swift in Sources */,
+				0763A158A1DC6A59F503C91C /* NameRules.swift in Sources */,
 				F5E46F3E92B068520CC66BED /* StayFitWidgets.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -300,6 +315,8 @@
 			files = (
 				C6900393311029FA8DBB57C2 /* GoalEngine.swift in Sources */,
 				A2F6D839FAEA6C56C74340E2 /* GoalEngineTests.swift in Sources */,
+				47CEAFC4443FA68A4977A742 /* NameRules.swift in Sources */,
+				57B469B2A986694EE068AEEC /* NameRulesTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -308,16 +325,19 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA5B4DF332A16CD51965B38F /* ActivityViews.swift in Sources */,
+				569933F7E334D436BC6D0F27 /* AddFriendsView.swift in Sources */,
 				84C3808819649D72639F4A5F /* Backup.swift in Sources */,
 				CE5B3C62F6C55D9F7E1BCA97 /* CelebrationView.swift in Sources */,
 				CB6C4071AD5125D2604F77B0 /* DemoData.swift in Sources */,
 				288D2CE36AF7C7A941B9B497 /* EntrySheet.swift in Sources */,
+				1D4B1D44A07B60F3EFE5A582 /* FriendsDirectory.swift in Sources */,
 				30619DEAED22FDA409B4146A /* FriendsService.swift in Sources */,
 				52CC56F687E775F9B3507A6D /* FriendsView.swift in Sources */,
 				D0A40C5E3D6E4AE74262EFFB /* GoalEngine.swift in Sources */,
 				EBD3186D04D5E6A41A37EDE1 /* HistoryView.swift in Sources */,
 				48B3FD125980CF8F97865503 /* LegacyMigration.swift in Sources */,
 				32F6DD2B47EF6366BD4818CC /* Models.swift in Sources */,
+				202ABFB7F709FDCAFE291404 /* NameRules.swift in Sources */,
 				828344D2485206D3263AE42C /* OnboardingView.swift in Sources */,
 				500874CC756E01CD30DB3CFB /* Reminders.swift in Sources */,
 				A7E7A1F44288E063FBF255FE /* SettingsView.swift in Sources */,
@@ -391,6 +411,7 @@
 		621E1F4DB4AD1516B897B62B /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APS_ENV = production;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLOUDKIT_ENV = Production;
@@ -458,7 +479,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				DEVELOPMENT_TEAM = 7JB6DQH6B7;
 				ENABLE_NS_ASSERTIONS = NO;
@@ -519,7 +540,7 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				CODE_SIGN_STYLE = Automatic;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 9;
+				CURRENT_PROJECT_VERSION = 10;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				DEVELOPMENT_TEAM = 7JB6DQH6B7;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
@@ -555,6 +576,7 @@
 		D5F882FA79824C6B12CA9044 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				APS_ENV = development;
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CLOUDKIT_ENV = Development;

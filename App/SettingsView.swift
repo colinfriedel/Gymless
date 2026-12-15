@@ -3,6 +3,8 @@ import UniformTypeIdentifiers
 
 struct SettingsView: View {
     @Environment(TrainingStore.self) private var store
+    @Environment(Friends.self) private var friends
+    @State private var confirmDeleteFriends = false
     @State private var exportURL: URL?
     @State private var importing = false
     @State private var message: String?
@@ -21,6 +23,7 @@ struct SettingsView: View {
                 activitiesSection
                 remindersSection
                 dataSection
+                if friends.sharing { friendsAccountSection }
             }
             .navigationTitle("Settings")
             .toolbar { EditButton() }
@@ -52,6 +55,16 @@ struct SettingsView: View {
                 }
             } message: {
                 Text("Its history and lifetime totals are kept.")
+            }
+            .confirmationDialog("Delete your Friends account?", isPresented: $confirmDeleteFriends, titleVisibility: .visible) {
+                Button("Delete Friends account", role: .destructive) {
+                    Task {
+                        if let e = await friends.deleteAccount() { message = "Couldn't delete your account. \(e)" }
+                        else { message = "Your Friends account was deleted." }
+                    }
+                }
+            } message: {
+                Text(DeleteAccountText.message)
             }
         }
     }
@@ -308,6 +321,18 @@ struct SettingsView: View {
         })
     }
 
+    // MARK: Friends account
+
+    private var friendsAccountSection: some View {
+        Section {
+            Button("Delete Friends account", role: .destructive) { confirmDeleteFriends = true }
+        } header: {
+            Text("Friends account")
+        } footer: {
+            Text(friends.myUsername.map { "Signed in as @\($0) through iCloud." } ?? "Uses your iCloud account.")
+        }
+    }
+
     // MARK: Data
 
     private var dataSection: some View {
@@ -325,7 +350,7 @@ struct SettingsView: View {
         do {
             let data = try Backup.encoder().encode(Backup(store: store))
             let stamp = store.today.formatted(.iso8601.year().month().day())
-            let url = FileManager.default.temporaryDirectory.appendingPathComponent("StayFit-\(stamp).json")
+            let url = FileManager.default.temporaryDirectory.appendingPathComponent("Gymless-\(stamp).json")
             try data.write(to: url)
             exportURL = url
         } catch {
@@ -341,7 +366,7 @@ struct SettingsView: View {
             do {
                 confirmImport = try Backup.decoder().decode(Backup.self, from: Data(contentsOf: url))
             } catch {
-                message = "That file isn't a StayFit backup."
+                message = "That file isn't a Gymless backup."
             }
         case .failure(let error):
             message = error.localizedDescription
