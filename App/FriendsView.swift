@@ -4,9 +4,8 @@ import SwiftUI
 struct FriendsView: View {
     @Environment(TrainingStore.self) private var store
     @Environment(Friends.self) private var friends
-    @State private var showInvite = false
-    @State private var showEnterCode = false
-    @State private var codeText = ""
+    @State private var showAdd = false
+    @State private var showUsername = false
     @State private var showEditProfile = false
     @State private var showBlocked = false
     @State private var blocking: FriendProfile?
@@ -25,16 +24,8 @@ struct FriendsView: View {
             }
             .navigationTitle("Friends")
             .toolbar { if friends.sharing { toolbar } }
-            .sheet(isPresented: $showInvite) { InviteSheet().presentationDetents([.medium, .large]) }
-            .alert("Enter a friend's code", isPresented: $showEnterCode) {
-                TextField("ABC123", text: $codeText)
-                    .textInputAutocapitalization(.characters)
-                    .autocorrectionDisabled()
-                Button("Add friend") { redeem(codeText) }
-                Button("Cancel", role: .cancel) {}
-            } message: {
-                Text("Ask your friend to tap Invite in their Friends tab and send you their code.")
-            }
+            .sheet(isPresented: $showAdd) { AddFriendsView() }
+            .sheet(isPresented: $showUsername) { UsernameSheet() }
             .sheet(isPresented: $showEditProfile) { ProfileEditor() }
             .sheet(isPresented: $showBlocked) { BlockedListView() }
             .confirmationDialog("Block \(blocking?.name ?? "")?", isPresented: Binding(get: { blocking != nil }, set: { if !$0 { blocking = nil } }), titleVisibility: .visible) {
@@ -47,10 +38,12 @@ struct FriendsView: View {
             .alert(message ?? "", isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })) {
                 Button("OK", role: .cancel) {}
             }
-            .confirmationDialog("Stop sharing?", isPresented: $confirmStop, titleVisibility: .visible) {
-                Button("Stop sharing and remove friends", role: .destructive) { Task { await friends.stopSharing() } }
+            .confirmationDialog("Delete your Friends account?", isPresented: $confirmStop, titleVisibility: .visible) {
+                Button("Delete Friends account", role: .destructive) {
+                    Task { if let e = await friends.deleteAccount() { message = "Couldn't delete your account. \(e)" } }
+                }
             } message: {
-                Text("Your profile is deleted from iCloud, so friends can no longer see your progress. Your friends list is cleared. Your own workout history stays on this phone.")
+                Text(DeleteAccountText.message)
             }
             .confirmationDialog("Remove \(removing?.name ?? "friend")?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
                 Button("Remove", role: .destructive) {
@@ -69,10 +62,30 @@ struct FriendsView: View {
     }
 
     private var list: some View {
-        let me = Friends.makeProfile(id: friends.myProfileID ?? "me", name: friends.myName,
+        let me = Friends.makeProfile(id: friends.myProfileID ?? "me", name: friends.myName, username: friends.myUsername,
                                      titleChoice: friends.titleChoice, photoID: friends.myPhotoID, store: store)
         let people = friends.sortedProfiles
         return List {
+            if friends.myUsername == nil {
+                Section {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Label("Pick a username", systemImage: "at").font(.headline)
+                        Text("Friends can now find you by username and send you a friend request.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        Button("Choose username") { showUsername = true }.buttonStyle(.borderedProminent)
+                    }
+                    .padding(.vertical, 4)
+                }
+            }
+
+            if !friends.incoming.isEmpty {
+                Section("Friend requests") {
+                    ForEach(friends.incoming) { card in
+                        RequestRow(card: card) { error in message = error }
+                    }
+                }
+            }
+
             Section {
                 NavigationLink { FriendDetailView(profile: me, isMe: true) } label: { FriendRow(profile: me, isMe: true) }
                 if friends.myPhotoID == nil {
@@ -88,12 +101,10 @@ struct FriendsView: View {
                     VStack(spacing: 12) {
                         Image(systemName: "person.2.fill").font(.largeTitle).foregroundStyle(Theme.done)
                         Text("Add your first friend").font(.headline)
-                        Text("Send them your code. When they enter it, you'll see each other's streaks, today's progress and achievements.")
+                        Text("Search for their username or invite them. Once you're friends, you'll see each other's streaks, today's progress and achievements.")
                             .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
-                        HStack {
-                            Button("Invite a friend") { showInvite = true }.buttonStyle(.borderedProminent)
-                            Button("Enter a code") { codeText = ""; showEnterCode = true }.buttonStyle(.bordered)
-                        }
+                        Button("Add friends", systemImage: "person.badge.plus") { showAdd = true }
+                            .buttonStyle(.borderedProminent)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
@@ -128,18 +139,13 @@ struct FriendsView: View {
             Menu {
                 Button("Edit profile", systemImage: "person.crop.circle") { showEditProfile = true }
                 Button("Blocked people", systemImage: "hand.raised") { showBlocked = true }
-                Button("Stop sharing", systemImage: "eye.slash", role: .destructive) { confirmStop = true }
+                Button("Delete Friends account", systemImage: "trash", role: .destructive) { confirmStop = true }
             } label: {
                 Image(systemName: "ellipsis.circle")
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Button("Invite a friend", systemImage: "square.and.arrow.up") { showInvite = true }
-                Button("Enter a code", systemImage: "keyboard") { codeText = ""; showEnterCode = true }
-            } label: {
-                Image(systemName: "person.badge.plus")
-            }
+            Button("Add friends", systemImage: "person.badge.plus") { showAdd = true }
         }
     }
 
@@ -157,7 +163,11 @@ struct FriendsSetupView: View {
     @Environment(TrainingStore.self) private var store
     @Environment(Friends.self) private var friends
     @State private var name = ""
+    @State private var username = ""
+    @State private var usernameOK = false
+    @State private var findByName = false
     @State private var working = false
+    @State private var error: String?
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -168,7 +178,7 @@ struct FriendsSetupView: View {
                     .foregroundStyle(Theme.done)
                     .padding(.top, 24)
                 Text("Train with friends").font(.title.bold())
-                Text("See each other's streaks, today's progress and achievements. Friends are added by invite code, so only people you choose can see you.")
+                Text("See each other's streaks, today's progress and achievements. Only people you accept as friends can see your progress.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
 
@@ -179,10 +189,23 @@ struct FriendsSetupView: View {
                         .focused($focused)
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 12).fill(Theme.tile))
+                    if !name.isEmpty, let problem = NameRules.nameProblem(name) {
+                        Text(problem).font(.caption).foregroundStyle(.orange)
+                    }
+                }
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Username").font(.subheadline.bold())
+                    UsernameField(text: $username, isOK: $usernameOK)
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 12).fill(Theme.tile))
+                    Toggle("Let people find me by name", isOn: $findByName).font(.subheadline)
+                    Text("Anyone can find you by your exact username. Turn this on to also show up when people search your name.")
+                        .font(.caption).foregroundStyle(.secondary)
                 }
 
                 VStack(alignment: .leading, spacing: 6) {
-                    Label("Shared: name, streak, level, today's reps per exercise, achievements", systemImage: "eye")
+                    Label("Shared with friends: name, username, photo, streak, level, today's reps per exercise, achievements", systemImage: "eye")
                     Label("Not shared: your full history, times of each set, settings", systemImage: "lock")
                     Label("Uses your iCloud account. No sign-up needed.", systemImage: "icloud")
                     Label("Keep names and photos friendly. Offensive content or harassment isn't allowed; you can report or block anyone.", systemImage: "hand.raised")
@@ -194,7 +217,7 @@ struct FriendsSetupView: View {
                 if friends.phase == .noAccount {
                     Text("Sign in to iCloud in the Settings app to use Friends.")
                         .font(.footnote).foregroundStyle(.orange)
-                } else if let e = friends.lastError {
+                } else if let e = error {
                     Text(e).font(.footnote).foregroundStyle(.orange)
                 }
                 if friends.pendingRedeem != nil {
@@ -206,7 +229,8 @@ struct FriendsSetupView: View {
                     focused = false
                     working = true
                     Task {
-                        _ = await friends.startSharing(name: name, store: store)
+                        error = await friends.startSharing(name: name, username: username, discoverable: findByName,
+                                                           store: store)
                         working = false
                     }
                 } label: {
@@ -217,7 +241,7 @@ struct FriendsSetupView: View {
                     .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty || working)
+                .disabled(NameRules.nameProblem(name) != nil || !usernameOK || working)
             }
             .padding(24)
         }
@@ -238,7 +262,7 @@ struct InviteSheet: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 20) {
-                Text("Have your friend open StayFit, go to Friends and enter this code. You'll be added to each other's lists.")
+                Text("Have your friend open Gymless, go to Friends and enter this code. You'll be added to each other's lists.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
                 if let code {
@@ -282,9 +306,7 @@ struct InviteSheet: View {
         failed = code == nil
     }
 
-    private func shareText(_ code: String) -> String {
-        "Let's keep each other on track in StayFit! Open StayFit → Friends → Enter a code: \(code)\n\nOr tap: stayfit://add/\(code)"
-    }
+    private func shareText(_ code: String) -> String { friends.inviteMessage(code: code) }
 }
 
 // MARK: - Rows and detail
@@ -435,6 +457,9 @@ struct FriendDetailView: View {
                 VStack(spacing: 8) {
                     Avatar(name: profile.name, profileID: profile.id, size: 96)
                     Text(profile.name).font(.title2.bold())
+                    if let u = profile.username {
+                        Text("@\(u)").font(.subheadline).foregroundStyle(.secondary)
+                    }
                     if let title = profile.title {
                         Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.yellow)
                     }
@@ -597,6 +622,7 @@ struct ProfileEditor: View {
     @State private var name = ""
     @State private var pickedItem: PhotosPickerItem?
     @State private var photoError = false
+    @State private var showUsername = false
 
     var body: some View {
         let level = store.progress.level
@@ -621,8 +647,27 @@ struct ProfileEditor: View {
                 }
                 .listRowBackground(Color.clear)
 
-                Section("Name") {
+                Section {
                     TextField("Name", text: $name)
+                } header: {
+                    Text("Name")
+                } footer: {
+                    if let problem = NameRules.nameProblem(name) { Text(problem).foregroundStyle(.orange) }
+                }
+
+                Section {
+                    Button { showUsername = true } label: {
+                        HStack {
+                            Text("Username").foregroundStyle(Color.primary)
+                            Spacer()
+                            Text(friends.myUsername.map { "@\($0)" } ?? "Choose").foregroundStyle(.secondary)
+                        }
+                    }
+                    Toggle("Let people find me by name", isOn: Binding(
+                        get: { friends.discoverable },
+                        set: { friends.discoverable = $0; Task { await friends.updateHandle() } }))
+                } footer: {
+                    Text("Anyone can find you by your exact username. Turn on name search to also show up when people search your name.")
                 }
 
                 Section {
@@ -661,13 +706,18 @@ struct ProfileEditor: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") {
                         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
-                        if !n.isEmpty { friends.myName = String(n.prefix(24)) }
-                        Task { await friends.publishNow(store: store) }
+                        let renamed = NameRules.nameProblem(n) == nil && n != friends.myName
+                        if renamed { friends.myName = n }
+                        Task {
+                            if renamed { await friends.updateHandle() }
+                            await friends.publishNow(store: store)
+                        }
                         dismiss()
                     }
                 }
             }
             .onAppear { name = friends.myName }
+            .sheet(isPresented: $showUsername) { UsernameSheet() }
             .onChange(of: pickedItem) { _, item in
                 guard let item else { return }
                 Task {
@@ -711,7 +761,7 @@ struct ReportSheet: View {
                 } header: {
                     Text("What's wrong?")
                 } footer: {
-                    Text("Reports go to the StayFit developer, who can remove content and accounts. \(profile.name) isn't told who reported them.")
+                    Text("Reports go to the Gymless developer, who can remove content and accounts. \(profile.name) isn't told who reported them.")
                 }
                 Section {
                     Toggle("Also block \(profile.name)", isOn: $alsoBlock)

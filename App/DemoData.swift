@@ -117,6 +117,9 @@ enum DemoData {
         d.set(friends.map(\.id), forKey: "friends.ids")
         d.set([String: String](), forKey: "friends.friendPhotoIDs")
         d.set([String: String](), forKey: "friends.blocked")
+        d.set("casey", forKey: "friends.username")
+        d.removeObject(forKey: "friends.outgoing")
+        d.removeObject(forKey: "friends.declined")
         if let data = try? JSONEncoder().encode(friends) { d.set(data, forKey: "friends.cache") }
         if let jpeg = ProfilePhotos.squareJPEG(avatar()), ProfilePhotos.write(jpeg, to: ProfilePhotos.myURL) {
             d.set("demo-photo", forKey: "friends.photoID")
@@ -128,6 +131,18 @@ enum DemoData {
     static let kudosByFriend: [String: Set<String>] = ["demo-maya": [myID, "demo-jordan", "demo-priya"],
                                                        "demo-dev": ["demo-maya"]]
     static let kudosReceived: Set<String> = []
+
+    static let incomingRequests = [PersonCard(id: "demo-riley", name: "Riley", username: "riley.runs")]
+
+    /// Made-up search results: a friend, a stranger, and Riley (who already asked).
+    static func searchResults(_ text: String) -> [PersonCard] {
+        let people = [PersonCard(id: "demo-alex", name: "Alex Kim", username: "alexk"),
+                      PersonCard(id: "demo-alexis", name: "Alexis", username: "lexi_lifts"),
+                      PersonCard(id: "demo-maya", name: "Maya", username: "maya"),
+                      PersonCard(id: "demo-riley", name: "Riley", username: "riley.runs")]
+        let key = NameRules.searchKey(NameRules.normalizeUsername(text))
+        return people.filter { NameRules.searchKey($0.name).hasPrefix(key) || ($0.username ?? "").hasPrefix(key) }
+    }
 
     private static func line(_ name: String, _ symbol: String, _ color: Int, _ total: Int, _ target: Int) -> FriendProfile.ExerciseLine {
         FriendProfile.ExerciseLine(name: name, symbol: symbol, colorIndex: color, total: total, target: target)

@@ -96,11 +96,11 @@ struct StayFitWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: Provider()) { entry in
             WidgetView(entry: entry)
-                .widgetURL(URL(string: "stayfit://today"))
+                .widgetURL(URL(string: "gymless://today"))
                 .containerBackground(for: .widget) { Color.clear }
         }
-        .configurationDisplayName("StayFit")
-        .description("Open StayFit in one tap. The ring shows today's progress.")
+        .configurationDisplayName("Gymless")
+        .description("Open Gymless in one tap. The ring shows today's progress.")
         .supportedFamilies([.accessoryCircular, .accessoryRectangular])
     }
 }

@@ -72,7 +72,7 @@ struct OnboardingView: View {
     private func next() { withAnimation { page += 1 } }
 
     private var welcome: some View {
-        pageLayout(symbol: "figure.strengthtraining.functional", title: "Welcome to StayFit") {
+        pageLayout(symbol: "figure.strengthtraining.functional", title: "Welcome to Gymless") {
             Text("Every other day is a training day: spread your reps through the day until every daily target is done.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
@@ -157,13 +157,13 @@ struct OnboardingView: View {
 
     private var notifications: some View {
         pageLayout(symbol: "bell.badge.fill", title: "Reminders") {
-            Text("StayFit nudges you at 10, 1, 4 and 7 on training days with what's left, plus a last call at 8:30. Nothing on rest days.")
+            Text("Gymless nudges you at 10, 1, 4 and 7 on training days with what's left, plus a last call at 8:30. Nothing on rest days.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 8) {
                 Label("Add the lock screen icon", systemImage: "lock.iphone").font(.headline)
-                Text("Long-press the lock screen → Customize → Lock Screen → tap the widget area → add StayFit.")
+                Text("Long-press the lock screen → Customize → Lock Screen → tap the widget area → add Gymless.")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)

@@ -10,7 +10,7 @@ settings:
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
     MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "9"
+    CURRENT_PROJECT_VERSION: "10"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   StayFit:
@@ -22,7 +22,7 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: StayFit
+        CFBundleDisplayName: Gymless
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
@@ -31,7 +31,7 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         CFBundleURLTypes:
           - CFBundleURLName: com.colinfriedel.StayFit
-            CFBundleURLSchemes: [stayfit]
+            CFBundleURLSchemes: [gymless, stayfit]
     entitlements:
       path: App/StayFit.entitlements
       properties:
@@ -39,6 +39,7 @@ targets:
         com.apple.developer.icloud-container-identifiers: [iCloud.com.colinfriedel.StayFit]
         com.apple.developer.icloud-services: [CloudKit]
         com.apple.developer.icloud-container-environment: $(CLOUDKIT_ENV)
+        aps-environment: $(APS_ENV)
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.colinfriedel.DayBoard
@@ -47,8 +48,10 @@ targets:
       configs:
         Debug:
           CLOUDKIT_ENV: Development
+          APS_ENV: development
         Release:
           CLOUDKIT_ENV: Production
+          APS_ENV: production
     dependencies:
       - target: StayFitWidgets
   StayFitWidgets:
@@ -60,7 +63,7 @@ targets:
     info:
       path: Widgets/Info.plist
       properties:
-        CFBundleDisplayName: StayFit
+        CFBundleDisplayName: Gymless
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
@@ -78,6 +81,7 @@ targets:
     sources:
       - Tests
       - path: Shared/GoalEngine.swift
+      - path: Shared/NameRules.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.colinfriedel.StayFitTests

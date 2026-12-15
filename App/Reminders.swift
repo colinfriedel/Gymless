@@ -52,7 +52,7 @@ enum Reminders {
             } else if p.restDayNote {
                 let fire = engine.time(600, on: today)
                 if fire > now {
-                    planned.append(Planned(id: id(today, 50), date: fire, title: "StayFit", body: "Rest day. Training tomorrow."))
+                    planned.append(Planned(id: id(today, 50), date: fire, title: "Gymless", body: "Rest day. Training tomorrow."))
                 }
             }
 
@@ -62,7 +62,7 @@ enum Reminders {
             if p.restDayNote {
                 var d = engine.addDays(1, to: today)
                 while d < start {
-                    planned.append(Planned(id: id(d, 50), date: engine.time(600, on: d), title: "StayFit", body: "Rest day. Training tomorrow."))
+                    planned.append(Planned(id: id(d, 50), date: engine.time(600, on: d), title: "Gymless", body: "Rest day. Training tomorrow."))
                     d = engine.addDays(1, to: d)
                 }
             }

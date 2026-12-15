@@ -43,6 +43,8 @@ struct FriendProfile: Codable, Identifiable, Equatable {
     var photoID: String?
     /// Rest-day activities today, e.g. "Run 3 mi". Optional so older profiles still decode.
     var activities: [String]?
+    /// Username without the @. Optional so older profiles still decode.
+    var username: String?
 
     static func dayKey(for date: Date) -> String {
         let f = DateFormatter()
@@ -70,7 +72,12 @@ struct FriendProfile: Codable, Identifiable, Equatable {
 /// - `Kudos` "kudos-<to>-<day>-<from>": `from` = giver's profile ID. Exists = kudos given; deleting takes it back.
 /// - `Block` "block-<from>-<to>": `from`. The blocked person's app checks for it and drops the blocker.
 /// - `Report` "report-<uuid>": `reporter`, `reported`, `reason`, `name`. Reviewed by the developer in the CloudKit Console.
+/// - `Handle` "handle-<username>": `owner`, `username`, `name`, `nameKey`. The record name makes usernames unique.
+///   `nameKey` is set only for people who let others find them by name. Index: `nameKey` queryable.
+/// - `Request` "request-<from>-<to>": `from`, `to`, `fromName`, `fromUsername`. Index: `to` queryable.
+/// - `Reply` "reply-<from>-<to>": the person who accepted (`from`) tells the requester (`to`). `fromName`. Index: `to` queryable.
 /// The profile photo is the `photo` asset field on `Profile`.
+/// Search and requests use queries, so `Handle`, `Request` and `Reply` also need `recordName` queryable.
 @MainActor
 @Observable
 final class Friends {
@@ -86,7 +93,7 @@ final class Friends {
     private(set) var friendIDs: [String] = []
     private(set) var missingIDs: Set<String> = []
     private(set) var isRefreshing = false
-    private(set) var lastError: String?
+    var lastError: String?
     private(set) var myProfileID: String?
     private(set) var lastPublished: FriendProfile?
     /// A code from a tapped link, waiting until sharing is set up.
@@ -139,9 +146,42 @@ final class Friends {
         didSet { defaults.set(pendingCodes, forKey: Keys.pending) }
     }
 
-    private let defaults = UserDefaults.standard
-    private let container = CKContainer(identifier: Friends.containerID)
-    private var db: CKDatabase { container.publicCloudDatabase }
+    /// Your username without the @, once you've claimed one.
+    var myUsername: String? {
+        didSet { defaults.set(myUsername, forKey: Keys.username) }
+    }
+
+    /// Whether people can find you by searching your name (they can always find you by exact username).
+    var discoverable: Bool {
+        didSet { defaults.set(discoverable, forKey: Keys.discoverable) }
+    }
+
+    /// Friend requests waiting for your answer.
+    var incoming: [PersonCard] = []
+
+    /// Requests you sent that haven't been answered: profile ID → who.
+    var outgoing: [String: PersonCard] {
+        didSet { Self.save(outgoing, Keys.outgoing) }
+    }
+
+    /// Requests you declined, so they don't come back.
+    var declined: Set<String> {
+        didSet { defaults.set(Array(declined), forKey: Keys.declined) }
+    }
+
+    /// Names of records you created (kudos, requests, blocks…), so deleting your account can remove them all.
+    var createdRecords: Set<String> {
+        didSet { defaults.set(Array(createdRecords), forKey: Keys.created) }
+    }
+
+    /// Names of people whose requests or replies are new since last time, for the in-app banner.
+    var newRequestNames: [String] = []
+    var newAcceptedNames: [String] = []
+    var subscribed = false
+
+    let defaults = UserDefaults.standard
+    let container = CKContainer(identifier: Friends.containerID)
+    var db: CKDatabase { container.publicCloudDatabase }
     private var publishTask: Task<Void, Never>?
 
     private enum Keys {
@@ -158,10 +198,23 @@ final class Friends {
         static let friendPhotos = "friends.friendPhotoIDs"
         static let seenKudos = "friends.seenKudos"
         static let blocked = "friends.blocked"
+        static let username = "friends.username"
+        static let discoverable = "friends.discoverable"
+        static let outgoing = "friends.outgoing"
+        static let declined = "friends.declined"
+        static let created = "friends.createdRecords"
+    }
+
+    static func save<T: Encodable>(_ value: T, _ key: String) {
+        if let data = try? JSONEncoder().encode(value) { UserDefaults.standard.set(data, forKey: key) }
+    }
+
+    static func load<T: Decodable>(_ type: T.Type, _ key: String) -> T? {
+        UserDefaults.standard.data(forKey: key).flatMap { try? JSONDecoder().decode(T.self, from: $0) }
     }
 
     /// Screenshot mode: a made-up friends list, and nothing goes to iCloud.
-    private var demo = false
+    private(set) var demo = false
 
     init() {
         #if DEBUG
@@ -184,6 +237,14 @@ final class Friends {
         friendPhotoIDs = (defaults.dictionary(forKey: Keys.friendPhotos) as? [String: String]) ?? [:]
         seenKudos = Set(defaults.stringArray(forKey: Keys.seenKudos) ?? [])
         blocked = (defaults.dictionary(forKey: Keys.blocked) as? [String: String]) ?? [:]
+        myUsername = defaults.string(forKey: Keys.username)
+        discoverable = defaults.bool(forKey: Keys.discoverable)
+        outgoing = Self.load([String: PersonCard].self, Keys.outgoing) ?? [:]
+        declined = Set(defaults.stringArray(forKey: Keys.declined) ?? [])
+        createdRecords = Set(defaults.stringArray(forKey: Keys.created) ?? [])
+        #if DEBUG
+        if demo { incoming = DemoData.incomingRequests }
+        #endif
         if let data = defaults.data(forKey: Keys.cache),
            let cached = try? JSONDecoder().decode([FriendProfile].self, from: data) {
             profiles = cached
@@ -234,26 +295,51 @@ final class Friends {
 
     // MARK: - Setup / sharing
 
-    func startSharing(name: String, store: TrainingStore) async -> Bool {
-        myName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(24))
-        guard !myName.isEmpty, await checkAccount() else { return false }
+    /// Claims the username, then publishes your profile. Returns an error message, or nil on success.
+    func startSharing(name: String, username: String, discoverable: Bool, store: TrainingStore) async -> String? {
+        if let problem = NameRules.nameProblem(name) { return problem }
+        guard await checkAccount() else {
+            return phase == .noAccount ? "Sign in to iCloud in the Settings app to use Friends." : lastError
+        }
+        myName = String(name.trimmingCharacters(in: .whitespacesAndNewlines).prefix(NameRules.nameMaxLength))
+        self.discoverable = discoverable
+        if let error = await claimUsername(username) { return error }
         sharing = true
         await publishNow(store: store)
+        await ensureSubscriptions()
+        // Friend requests arrive as notifications.
+        if await Reminders.requestPermission() { UIApplication.shared.registerForRemoteNotifications() }
         if let code = pendingRedeem {
             pendingRedeem = nil
             _ = await redeem(code)
         }
-        return lastError == nil
+        return lastError
     }
 
-    /// Deletes the public profile and forgets every friend.
-    func stopSharing() async {
+    /// Deletes your Friends account: profile, photo, username, requests, kudos and blocks you created,
+    /// and your notification subscriptions. Reports you sent are kept for moderation.
+    /// Returns an error message if iCloud couldn't be reached; nothing local is cleared then.
+    func deleteAccount() async -> String? {
         publishTask?.cancel()
-        if let me = myProfileID {
+        if !demo, let me = myProfileID {
+            var names = Set(createdRecords)
+            names.insert(me)
+            if let u = myUsername { names.insert(Self.handleName(u)) }
+            for id in outgoing.keys { names.insert(Self.requestName(from: me, to: id)) }
+            for code in pendingCodes.keys { names.insert("invite-\(code)") }
+            let ids = names.map { CKRecord.ID(recordName: $0) }
             do {
-                _ = try await db.modifyRecords(saving: [], deleting: [CKRecord.ID(recordName: me)])
+                for start in stride(from: 0, to: ids.count, by: 300) {
+                    let batch = Array(ids[start..<min(start + 300, ids.count)])
+                    let (_, deleted) = try await db.modifyRecords(saving: [], deleting: batch, atomically: false)
+                    for case .failure(let error) in deleted.values {
+                        // Already gone is fine; anything else means try again later.
+                        if (error as? CKError)?.code != .unknownItem { throw error }
+                    }
+                }
+                _ = try? await db.modifySubscriptions(saving: [], deleting: Self.subscriptionIDs)
             } catch {
-                lastError = Self.describe(error)
+                return Self.describe(error)
             }
         }
         sharing = false
@@ -264,8 +350,17 @@ final class Friends {
         uploadedPhotoID = nil
         kudosReceived = []
         kudosByFriend = [:]
+        myUsername = nil
+        discoverable = false
+        incoming = []
+        outgoing = [:]
+        declined = []
+        createdRecords = []
+        subscribed = false
+        lastError = nil
         defaults.removeObject(forKey: Keys.published)
         saveLocal()
+        return nil
     }
 
     // MARK: - Publishing
@@ -285,7 +380,8 @@ final class Friends {
         guard sharing, !demo else { return }
         if myProfileID == nil { await checkAccount() }
         guard let me = myProfileID else { return }
-        let profile = Self.makeProfile(id: me, name: myName, titleChoice: titleChoice, photoID: myPhotoID, store: store)
+        let profile = Self.makeProfile(id: me, name: myName, username: myUsername, titleChoice: titleChoice,
+                                       photoID: myPhotoID, store: store)
         if var old = lastPublished {
             // Skip the upload if nothing friends can see has changed (the timestamp alone doesn't count).
             old.updatedAt = profile.updatedAt
@@ -311,7 +407,7 @@ final class Friends {
         }
     }
 
-    static func makeProfile(id: String, name: String, titleChoice: String?, photoID: String?,
+    static func makeProfile(id: String, name: String, username: String?, titleChoice: String?, photoID: String?,
                             store: TrainingStore) -> FriendProfile {
         let totals = store.todayTotals
         let targets = store.todayTargets
@@ -335,7 +431,8 @@ final class Friends {
             activities: store.isTrainingDay ? nil
                 : ActivityKind.allCases.compactMap { k in
                     store.todayActivityAmounts[k].map { "\(k.name) \(ActivityFormat.amount($0, k, short: true))" }
-                })
+                },
+            username: username)
     }
 
     // MARK: - Photo
@@ -419,8 +516,10 @@ final class Friends {
                 let record = CKRecord(recordType: "Kudos", recordID: id)
                 record["from"] = me
                 _ = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+                createdRecords.insert(id.recordName)
             } else {
                 _ = try await db.modifyRecords(saving: [], deleting: [id])
+                createdRecords.remove(id.recordName)
             }
             lastError = nil
         } catch {
@@ -468,6 +567,7 @@ final class Friends {
     /// Returns the current invite code, creating one if needed.
     func inviteCode() async -> String? {
         if let code = activeCode { return code }
+        if demo { return "K7QX2M" }
         guard sharing, let me = myProfileID else { return nil }
         for _ in 0..<5 {
             let code = String((0..<6).map { _ in Self.alphabet.randomElement()! })
@@ -475,6 +575,7 @@ final class Friends {
             record["owner"] = me
             do {
                 _ = try await db.save(record)
+                createdRecords.insert(record.recordID.recordName)
                 pendingCodes[code] = .now
                 lastError = nil
                 return code
@@ -539,6 +640,7 @@ final class Friends {
             record["profile"] = me
             do {
                 _ = try await db.save(record)
+                createdRecords.insert(id.recordName)
                 return
             } catch let error as CKError where error.code == .serverRecordChanged {
                 continue // Someone took this slot a moment ago.
@@ -560,7 +662,7 @@ final class Friends {
 
     // MARK: - Friends
 
-    private func addFriend(_ id: String) {
+    func addFriend(_ id: String) {
         guard !friendIDs.contains(id), blocked[id] == nil else { return }
         friendIDs.append(id)
         saveLocal()
@@ -581,6 +683,8 @@ final class Friends {
             return
         }
         await collectAccepted()
+        await fetchRequests()
+        await ensureSubscriptions()
         await dropBlockers()
         guard !friendIDs.isEmpty else {
             profiles = []
@@ -615,7 +719,7 @@ final class Friends {
         }
     }
 
-    private func saveLocal() {
+    func saveLocal() {
         defaults.set(friendIDs, forKey: Keys.ids)
         if let data = try? JSONEncoder().encode(profiles) { defaults.set(data, forKey: Keys.cache) }
     }
@@ -631,10 +735,13 @@ final class Friends {
         guard let me = myProfileID else { return }
         blocked[profile.id] = profile.name
         remove(profile.id)
+        incoming.removeAll { $0.id == profile.id }
+        if outgoing[profile.id] != nil { await cancelRequest(to: profile.id) }
         let record = CKRecord(recordType: "Block", recordID: Self.blockID(from: me, to: profile.id))
         record["from"] = me
         do {
             _ = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
+            createdRecords.insert(record.recordID.recordName)
             lastError = nil
         } catch {
             lastError = Self.describe(error)
@@ -647,6 +754,7 @@ final class Friends {
         guard let me = myProfileID else { return }
         do {
             _ = try await db.modifyRecords(saving: [], deleting: [Self.blockID(from: me, to: id)])
+            createdRecords.remove(Self.blockID(from: me, to: id).recordName)
         } catch {
             lastError = Self.describe(error)
         }
@@ -733,13 +841,27 @@ final class Friends {
         invite["owner"] = "schema"
         let accept = CKRecord(recordType: "Accept", recordID: CKRecord.ID(recordName: "schema-accept"))
         accept["profile"] = "schema"
+        let handle = CKRecord(recordType: "Handle", recordID: CKRecord.ID(recordName: "schema-handle"))
+        handle["owner"] = "schema"
+        handle["username"] = "schema"
+        handle["name"] = "schema"
+        handle["nameKey"] = "schema"
+        let request = CKRecord(recordType: "Request", recordID: CKRecord.ID(recordName: "schema-request"))
+        request["from"] = "schema"
+        request["to"] = "schema"
+        request["fromName"] = "schema"
+        request["fromUsername"] = "schema"
+        let reply = CKRecord(recordType: "Reply", recordID: CKRecord.ID(recordName: "schema-reply"))
+        reply["from"] = "schema"
+        reply["to"] = "schema"
+        reply["fromName"] = "schema"
         do {
-            let all = [profile, invite, accept, kudos, block, report]
+            let all = [profile, invite, accept, kudos, block, report, handle, request, reply]
             let (saved, _) = try await db.modifyRecords(saving: all, deleting: [], savePolicy: .allKeys)
             var ok = true
             for (id, r) in saved { if case .failure(let e) = r { ok = false; print("[StayFit] schema save failed \(id.recordName): \(e)") } }
             _ = try await db.modifyRecords(saving: [], deleting: all.map(\.recordID))
-            if ok { print("[StayFit] schema bootstrap OK: Profile(payload, photo), Invite, Accept, Kudos, Block, Report") }
+            if ok { print("[StayFit] schema bootstrap OK: Profile(payload, photo), Invite, Accept, Kudos, Block, Report, Handle, Request, Reply") }
         } catch {
             print("[StayFit] schema bootstrap failed: \(error)")
         }

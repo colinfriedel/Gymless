@@ -1,4 +1,6 @@
-# StayFit
+# Gymless: Consistent Workouts
+
+Previously StayFit (and Day Board). The Xcode project, targets, iCloud container and bundle ID keep their old names so existing data, friends and TestFlight installs carry over. Only the names people see changed.
 
 iPhone app for a daily rep goal: pick your exercises and daily targets, log reps through the day, level up, and earn achievements. Built with SwiftUI and SwiftData, plus a lock screen widget and local reminders. The original design is in [day-board-spec.md](day-board-spec.md).
 
@@ -122,9 +124,9 @@ You can also open `StayFit.xcodeproj` in Xcode, pick your iPhone and press Run.
 
 ## TestFlight
 
-The bundle ID is still `com.colinfriedel.DayBoard`. That way StayFit installs over the old build and keeps its data.
+The bundle ID is still `com.colinfriedel.DayBoard`. That way Gymless installs over the old build and keeps its data.
 
-1. In App Store Connect, create an app record named StayFit with that bundle ID.
+1. In App Store Connect, create an app record with that bundle ID (its App Store name is now "Gymless: Consistent Workouts").
 2. In Xcode, choose Product → Archive, then Distribute App → TestFlight & App Store.
 3. Bump `CURRENT_PROJECT_VERSION` in `project.yml` before each upload.
 4. Add your friend as a tester.
@@ -140,3 +142,26 @@ New users start with onboarding, where they pick their exercises.
 3. Launch with `xcrun simctl launch <udid> com.colinfriedel.DayBoard -demo`.
 
 `-demo` (Debug builds only, see `App/DemoData.swift`) wipes the Simulator's data, fills it with made-up history and fictional friends, and keeps Friends offline.
+
+## Friends: usernames, search and requests
+
+Invite links are `gymless://add/CODE`; older `stayfit://` links still open the app.
+
+Friends can add each other three ways: an invite code (instant, both ways), a friend request found by
+exact `@username` (or by name, for people who turn on "Let people find me by name"), or an invite sent
+from Contacts. The Contacts invite uses the system picker, so the app never reads or uploads contacts.
+
+New CloudKit record types (public database): `Handle`, `Request`, `Reply`. See the comment at the top of
+`App/FriendsService.swift`. A Debug build creates them in the Development schema on launch. Then, in the
+CloudKit Console (Development → Indexes), add:
+
+- `Handle`: `nameKey` QUERYABLE, `recordName` QUERYABLE
+- `Request`: `to` QUERYABLE, `recordName` QUERYABLE
+- `Reply`: `to` QUERYABLE, `recordName` QUERYABLE
+
+Deploy the schema to Production before shipping a build that uses it, or Release builds can't save usernames.
+
+Friend request notifications are CloudKit query subscriptions, so the app has the Push Notifications
+entitlement (`aps-environment`). "Delete Friends account" (Friends menu and Settings) removes the profile,
+photo, username, requests, replies, kudos, blocks and invites the person created, plus their subscriptions.
+Reports are kept for moderation.

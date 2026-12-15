@@ -1,3 +1,4 @@
+import CloudKit
 import SwiftData
 import SwiftUI
 import UserNotifications
@@ -6,7 +7,7 @@ import UserNotifications
 struct StayFitApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var store: TrainingStore
-    @State private var friends = Friends()
+    @State private var friends: Friends
     private let container: ModelContainer
 
     init() {
@@ -18,6 +19,9 @@ struct StayFitApp: App {
         let s = TrainingStore(container: c)
         _store = State(initialValue: s)
         AppDelegate.store = s
+        let f = Friends()
+        _friends = State(initialValue: f)
+        AppDelegate.friends = f
     }
 
     var body: some Scene {
@@ -32,23 +36,41 @@ struct StayFitApp: App {
 
 final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     @MainActor static var store: TrainingStore?
+    @MainActor static var friends: Friends?
 
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // Friend request notifications come from CloudKit through push.
+        if UserDefaults.standard.bool(forKey: "friends.sharing") { application.registerForRemoteNotifications() }
         return true
     }
 
-    // Tapping a reminder opens the Today tab.
+    private static func isFriendsPush(_ notification: UNNotification) -> Bool {
+        CKNotification(fromRemoteNotificationDictionary: notification.request.content.userInfo) != nil
+    }
+
+    // Tapping a reminder opens the Today tab; a friend request opens Friends.
     func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        let friendsPush = Self.isFriendsPush(response.notification)
         await MainActor.run {
-            AppDelegate.store?.selectedTab = .today
-            AppDelegate.store?.refresh()
+            if friendsPush {
+                AppDelegate.store?.selectedTab = .friends
+                Task { await AppDelegate.friends?.refresh() }
+            } else {
+                AppDelegate.store?.selectedTab = .today
+                AppDelegate.store?.refresh()
+            }
         }
     }
 
     func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
-        [.banner, .sound]
+        if Self.isFriendsPush(notification) {
+            // The app is open: refresh, and the in-app banner says who it was.
+            await MainActor.run { Task { await AppDelegate.friends?.refresh() } }
+            return []
+        }
+        return [.banner, .sound]
     }
 }
 
@@ -69,6 +91,7 @@ struct RootView: View {
                 .tag(AppTab.history)
             FriendsView()
                 .tabItem { Label("Friends", systemImage: "person.2.fill") }
+                .badge(friends.incoming.count)
                 .tag(AppTab.friends)
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
@@ -88,8 +111,9 @@ struct RootView: View {
             OnboardingView()
         }
         .onOpenURL { url in
-            guard url.scheme == "stayfit" else { return }
-            // stayfit://add/CODE opens Friends and redeems the code.
+            // gymless:// is current; stayfit:// links from older invites still work.
+            guard url.scheme == "gymless" || url.scheme == "stayfit" else { return }
+            // gymless://add/CODE opens Friends and redeems the code.
             if url.host == "add", let code = url.pathComponents.last, code != "/" {
                 store.selectedTab = .friends
                 friends.pendingRedeem = Friends.normalize(code)
@@ -109,6 +133,18 @@ struct RootView: View {
             let text = names.count == 1 ? "\(names[0]) gave you kudos" : "\(names.count) friends gave you kudos"
             withAnimation(.spring) { store.banners.append(Banner(symbol: "hands.clap.fill", text: text)) }
             friends.newKudosNames = []
+        }
+        .onChange(of: friends.newRequestNames) { _, names in
+            guard !names.isEmpty else { return }
+            let text = names.count == 1 ? "\(names[0]) sent you a friend request" : "\(names.count) new friend requests"
+            withAnimation(.spring) { store.banners.append(Banner(symbol: "person.badge.plus", text: text)) }
+            friends.newRequestNames = []
+        }
+        .onChange(of: friends.newAcceptedNames) { _, names in
+            guard !names.isEmpty else { return }
+            let text = names.count == 1 ? "\(names[0]) accepted your friend request" : "\(names.count) friend requests accepted"
+            withAnimation(.spring) { store.banners.append(Banner(symbol: "person.2.fill", text: text)) }
+            friends.newAcceptedNames = []
         }
         .task {
             if friends.sharing {
