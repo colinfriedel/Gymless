@@ -5,6 +5,12 @@ struct FriendsView: View {
     @Environment(TrainingStore.self) private var store
     @Environment(Friends.self) private var friends
     @State private var showAdd = false
+    @State private var tab: FriendsTab = .friends
+
+    enum FriendsTab: String, CaseIterable, Identifiable {
+        case friends = "Friends", leaderboard = "Leaderboard"
+        var id: String { rawValue }
+    }
     @State private var showUsername = false
     @State private var showEditProfile = false
     @State private var showBlocked = false
@@ -17,12 +23,16 @@ struct FriendsView: View {
         NavigationStack {
             Group {
                 if friends.sharing {
-                    list
+                    switch tab {
+                    case .friends: list
+                    case .leaderboard: LeaderboardView()
+                    }
                 } else {
                     FriendsSetupView()
                 }
             }
             .navigationTitle("Friends")
+            .navigationBarTitleDisplayMode(friends.sharing ? .inline : .large)
             .toolbar { if friends.sharing { toolbar } }
             .sheet(isPresented: $showAdd) { AddFriendsView() }
             .sheet(isPresented: $showUsername) { UsernameSheet() }
@@ -135,6 +145,13 @@ struct FriendsView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
+        ToolbarItem(placement: .principal) {
+            Picker("Show", selection: $tab) {
+                ForEach(FriendsTab.allCases) { Text($0.rawValue).tag($0) }
+            }
+            .pickerStyle(.segmented)
+            .frame(width: 230)
+        }
         ToolbarItem(placement: .topBarLeading) {
             Menu {
                 Button("Edit profile", systemImage: "person.crop.circle") { showEditProfile = true }
@@ -669,8 +686,17 @@ struct ProfileEditor: View {
                     Toggle("Let people find me by name", isOn: Binding(
                         get: { friends.discoverable },
                         set: { friends.discoverable = $0; Task { await friends.updateHandle() } }))
+                    Toggle("Show me on the leaderboard", isOn: Binding(
+                        get: { friends.onLeaderboard },
+                        set: { on in
+                            Task {
+                                if on { _ = await friends.joinLeaderboard(store: store) }
+                                else { await friends.leaveLeaderboard() }
+                            }
+                        }))
+                    .disabled(friends.myUsername == nil)
                 } footer: {
-                    Text("Anyone can find you by your exact username. Turn on name search to also show up when people search your name.")
+                    Text("Anyone can find you by your exact username. Turn on name search to also show up when people search your name. The leaderboard shows your name, username, level, streak and XP to everyone.")
                 }
 
                 Section {

@@ -76,6 +76,9 @@ struct FriendProfile: Codable, Identifiable, Equatable {
 ///   `nameKey` is set only for people who let others find them by name. Index: `nameKey` queryable.
 /// - `Request` "request-<from>-<to>": `from`, `to`, `fromName`, `fromUsername`. Index: `to` queryable.
 /// - `Reply` "reply-<from>-<to>": the person who accepted (`from`) tells the requester (`to`). `fromName`. Index: `to` queryable.
+/// - `Board` "board-<user>": leaderboard score for people who opt in. `owner`, `name`, `username`, `level`, `streak`,
+///   `totalXP`, `weekXP`, `weekKey`. Indexes: `totalXP` queryable + sortable, `weekXP` sortable, `weekKey` queryable.
+/// - `Ban` "ban-<user>": created by the developer in the CloudKit Console to hide someone from the leaderboard and search.
 /// The profile photo is the `photo` asset field on `Profile`.
 /// Search and requests use queries, so `Handle`, `Request` and `Reply` also need `recordName` queryable.
 @MainActor
@@ -176,6 +179,17 @@ final class Friends {
 
     /// Names of people whose requests or replies are new since last time, for the in-app banner.
     var newRequestNames: [String] = []
+
+    /// Whether you've chosen to appear on the global leaderboard.
+    var onLeaderboard: Bool {
+        didSet { defaults.set(onLeaderboard, forKey: Keys.onLeaderboard) }
+    }
+
+    /// The last score uploaded, so unchanged scores aren't sent again.
+    var lastBoard: LeaderboardEntry? {
+        didSet { Self.save(lastBoard, Keys.lastBoard) }
+    }
+
     var newAcceptedNames: [String] = []
     var subscribed = false
 
@@ -203,6 +217,8 @@ final class Friends {
         static let outgoing = "friends.outgoing"
         static let declined = "friends.declined"
         static let created = "friends.createdRecords"
+        static let onLeaderboard = "friends.onLeaderboard"
+        static let lastBoard = "friends.lastBoard"
     }
 
     static func save<T: Encodable>(_ value: T, _ key: String) {
@@ -242,6 +258,8 @@ final class Friends {
         outgoing = Self.load([String: PersonCard].self, Keys.outgoing) ?? [:]
         declined = Set(defaults.stringArray(forKey: Keys.declined) ?? [])
         createdRecords = Set(defaults.stringArray(forKey: Keys.created) ?? [])
+        onLeaderboard = defaults.bool(forKey: Keys.onLeaderboard)
+        lastBoard = Self.load(LeaderboardEntry.self, Keys.lastBoard)
         #if DEBUG
         if demo { incoming = DemoData.incomingRequests }
         #endif
@@ -325,6 +343,7 @@ final class Friends {
             var names = Set(createdRecords)
             names.insert(me)
             if let u = myUsername { names.insert(Self.handleName(u)) }
+            names.insert(Self.boardName(me))
             for id in outgoing.keys { names.insert(Self.requestName(from: me, to: id)) }
             for code in pendingCodes.keys { names.insert("invite-\(code)") }
             let ids = names.map { CKRecord.ID(recordName: $0) }
@@ -356,6 +375,8 @@ final class Friends {
         outgoing = [:]
         declined = []
         createdRecords = []
+        onLeaderboard = false
+        lastBoard = nil
         subscribed = false
         lastError = nil
         defaults.removeObject(forKey: Keys.published)
@@ -402,6 +423,7 @@ final class Friends {
             lastPublished = profile
             defaults.set(json, forKey: Keys.published)
             lastError = nil
+            await publishBoard(store: store)
         } catch {
             lastError = Self.describe(error)
         }
@@ -732,12 +754,16 @@ final class Friends {
 
     /// Removes them from your list, keeps them from being re-added, and tells their app to drop you.
     func block(_ profile: FriendProfile) async {
+        await block(id: profile.id, name: profile.name)
+    }
+
+    func block(id: String, name: String) async {
         guard let me = myProfileID else { return }
-        blocked[profile.id] = profile.name
-        remove(profile.id)
-        incoming.removeAll { $0.id == profile.id }
-        if outgoing[profile.id] != nil { await cancelRequest(to: profile.id) }
-        let record = CKRecord(recordType: "Block", recordID: Self.blockID(from: me, to: profile.id))
+        blocked[id] = name
+        remove(id)
+        incoming.removeAll { $0.id == id }
+        if outgoing[id] != nil { await cancelRequest(to: id) }
+        let record = CKRecord(recordType: "Block", recordID: Self.blockID(from: me, to: id))
         record["from"] = me
         do {
             _ = try await db.modifyRecords(saving: [record], deleting: [], savePolicy: .allKeys)
@@ -855,13 +881,24 @@ final class Friends {
         reply["from"] = "schema"
         reply["to"] = "schema"
         reply["fromName"] = "schema"
+        let board = CKRecord(recordType: "Board", recordID: CKRecord.ID(recordName: "schema-board"))
+        board["owner"] = "schema"
+        board["name"] = "schema"
+        board["username"] = "schema"
+        board["level"] = 1 as Int64
+        board["streak"] = 0 as Int64
+        board["totalXP"] = 0 as Int64
+        board["weekXP"] = 0 as Int64
+        board["weekKey"] = "schema"
+        let ban = CKRecord(recordType: "Ban", recordID: CKRecord.ID(recordName: "schema-ban"))
+        ban["reason"] = "schema"
         do {
-            let all = [profile, invite, accept, kudos, block, report, handle, request, reply]
+            let all = [profile, invite, accept, kudos, block, report, handle, request, reply, board, ban]
             let (saved, _) = try await db.modifyRecords(saving: all, deleting: [], savePolicy: .allKeys)
             var ok = true
             for (id, r) in saved { if case .failure(let e) = r { ok = false; print("[StayFit] schema save failed \(id.recordName): \(e)") } }
             _ = try await db.modifyRecords(saving: [], deleting: all.map(\.recordID))
-            if ok { print("[StayFit] schema bootstrap OK: Profile(payload, photo), Invite, Accept, Kudos, Block, Report, Handle, Request, Reply") }
+            if ok { print("[StayFit] schema bootstrap OK: Profile(payload, photo), Invite, Accept, Kudos, Block, Report, Handle, Request, Reply, Board, Ban") }
         } catch {
             print("[StayFit] schema bootstrap failed: \(error)")
         }

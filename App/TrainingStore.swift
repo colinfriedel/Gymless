@@ -34,6 +34,11 @@ final class TrainingStore {
     private(set) var todayRecord: TrainingDay?
     private(set) var todayEntries: [LogEntry] = []
     private(set) var lastResult = StatsResult()
+
+    /// XP earned this week (Monday to Sunday), for the weekly leaderboard.
+    var weekXP: Int {
+        LeaderboardMath.weekXP(dayXP: lastResult.days.mapValues(\.xp), today: today)
+    }
     /// Goals that look too easy right now (before snoozes and timing are applied).
     private(set) var suggestions: [GoalSuggestion] = []
     /// Bumped on every data change so history views re-fetch.
