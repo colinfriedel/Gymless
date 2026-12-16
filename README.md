@@ -165,3 +165,9 @@ Friend request notifications are CloudKit query subscriptions, so the app has th
 entitlement (`aps-environment`). "Delete Friends account" (Friends menu and Settings) removes the profile,
 photo, username, requests, replies, kudos, blocks and invites the person created, plus their subscriptions.
 Reports are kept for moderation.
+
+## Website
+
+`site/` holds the static website at gymless.colinfriedel.com: home, privacy policy (`/privacy`) and
+support (`/support`). It's its own Vercel project, importing this repo with the default root (`./`).
+`vercel.json` at the repo root tells Vercel to serve `site/` with clean URLs and no build step.
