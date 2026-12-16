@@ -24,6 +24,7 @@ struct SettingsView: View {
                 remindersSection
                 dataSection
                 if friends.sharing { friendsAccountSection }
+                aboutSection
             }
             .navigationTitle("Settings")
             .toolbar { EditButton() }
@@ -321,6 +322,26 @@ struct SettingsView: View {
         })
     }
 
+    // MARK: About
+
+    private var aboutSection: some View {
+        Section {
+            Link(destination: SiteLinks.support) {
+                Label("Help and support", systemImage: "questionmark.circle")
+            }
+            Link(destination: SiteLinks.privacy) {
+                Label("Privacy Policy", systemImage: "hand.raised")
+            }
+            Link(destination: SiteLinks.email) {
+                Label("Contact the developer", systemImage: "envelope")
+            }
+        } header: {
+            Text("About")
+        } footer: {
+            Text("Gymless \(SiteLinks.version)")
+        }
+    }
+
     // MARK: Friends account
 
     private var friendsAccountSection: some View {
@@ -561,5 +582,20 @@ struct AddExerciseSheet: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
             }
         }
+    }
+}
+
+/// The Gymless website, for the links in Settings and Friends.
+enum SiteLinks {
+    static let home = URL(string: "https://gymless.colinfriedel.com")!
+    static let privacy = URL(string: "https://gymless.colinfriedel.com/privacy")!
+    static let support = URL(string: "https://gymless.colinfriedel.com/support")!
+    static let email = URL(string: "mailto:gymless@colinfriedel.com")!
+
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let v = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let b = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(v) (\(b))"
     }
 }
