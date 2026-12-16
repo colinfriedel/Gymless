@@ -209,6 +209,9 @@ struct FriendsSetupView: View {
                     Label("Not shared: your full history, times of each set, settings", systemImage: "lock")
                     Label("Uses your iCloud account. No sign-up needed.", systemImage: "icloud")
                     Label("Keep names and photos friendly. Offensive content or harassment isn't allowed; you can report or block anyone.", systemImage: "hand.raised")
+                    Link(destination: SiteLinks.privacy) {
+                        Label("Read the Privacy Policy", systemImage: "doc.text")
+                    }
                 }
                 .font(.footnote)
                 .foregroundStyle(.secondary)
