@@ -135,7 +135,17 @@ New users start with onboarding, where they pick their exercises.
 
 ## App Store screenshots
 
-`design/screenshots/appstore/` holds the 6.9" (1320 × 2868) screenshots, made from `raw/` by `swift design/screenshots/frame.swift`. To retake the raw shots:
+`design/screenshots/appstore/` holds the 6.9" (1320 × 2868) screenshots, made from `raw/` by `swift design/screenshots/frame.swift`. App Store Connect now asks for "iPhone with Dynamic Island (medium display)", 1206 × 2622, so the uploaded set is `appstore-1206x2622/`, made with:
+
+```sh
+for f in design/screenshots/appstore/*.png; do
+  sips -s format jpeg -s formatOptions 95 -z 2622 1206 "$f" --out "design/screenshots/appstore-1206x2622/$(basename "$f" .png).jpg"
+done
+```
+
+The app is iPhone only. Each target in `project.yml` sets `TARGETED_DEVICE_FAMILY: "1"`, because XcodeGen's target defaults otherwise add iPad, and App Store Connect then asks for iPad screenshots.
+
+To retake the raw shots:
 
 1. Build Debug for the iPhone 17 Pro Max Simulator.
 2. Set the status bar: `xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100`.
