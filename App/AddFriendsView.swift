@@ -8,7 +8,7 @@ enum DeleteAccountText {
 
 extension Friends {
     /// Set once Gymless is on the App Store, so invites include a download link.
-    static let appStoreLink: String? = nil
+    static let appStoreLink: String? = "https://apps.apple.com/app/id6843194548"
 
     func inviteMessage(code: String?) -> String {
         var lines = ["Let's keep each other on track in Gymless!"]
