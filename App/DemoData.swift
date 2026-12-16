@@ -120,6 +120,7 @@ enum DemoData {
         d.set("casey", forKey: "friends.username")
         d.removeObject(forKey: "friends.outgoing")
         d.removeObject(forKey: "friends.declined")
+        d.set(true, forKey: "friends.onLeaderboard")
         if let data = try? JSONEncoder().encode(friends) { d.set(data, forKey: "friends.cache") }
         if let jpeg = ProfilePhotos.squareJPEG(avatar()), ProfilePhotos.write(jpeg, to: ProfilePhotos.myURL) {
             d.set("demo-photo", forKey: "friends.photoID")
@@ -131,6 +132,29 @@ enum DemoData {
     static let kudosByFriend: [String: Set<String>] = ["demo-maya": [myID, "demo-jordan", "demo-priya"],
                                                        "demo-dev": ["demo-maya"]]
     static let kudosReceived: Set<String> = []
+
+    /// A made-up leaderboard, with you placed by your real score.
+    static func boardEntries(_ kind: BoardKind, me: LeaderboardEntry?) -> [LeaderboardEntry] {
+        let week = LeaderboardMath.weekKey(for: .now)
+        let people: [(String, String, String, Int, Int, Int, Int)] = [
+            ("demo-b1", "Jamie", "jamieliftz", 48, 120, 61_200, 5_480),
+            ("demo-b2", "Ana Souza", "anasouza", 44, 96, 52_900, 5_110),
+            ("demo-maya", "Maya", "maya", 21, 63, 16_400, 4_870),
+            ("demo-b3", "Theo", "theo.trains", 39, 41, 44_100, 4_620),
+            ("demo-b4", "Kenji", "kenji_k", 35, 58, 38_700, 4_390),
+            ("demo-b5", "Lucía", "luciafit", 30, 22, 30_200, 4_120),
+            ("demo-b6", "Noah", "noahdoespullups", 27, 34, 25_800, 3_760),
+            ("demo-jordan", "Jordan", "jordan", 12, 27, 9_900, 3_510),
+            ("demo-b7", "Grace", "gracereps", 24, 17, 21_300, 3_240),
+            ("demo-b8", "Omar", "omar.moves", 19, 12, 14_800, 2_980),
+            ("demo-priya", "Priya", "priya", 9, 15, 6_300, 2_610),
+            ("demo-b9", "Sky", "skyhigh", 15, 9, 11_200, 2_150),
+        ]
+        var entries = people.map { LeaderboardEntry(id: $0.0, name: $0.1, username: $0.2, level: $0.3, streak: $0.4,
+                                               totalXP: $0.5, weekXP: $0.6, weekKey: week) }
+        if let me { entries.append(me) }
+        return entries.sorted { kind == .week ? $0.weekXP > $1.weekXP : $0.totalXP > $1.totalXP }
+    }
 
     static let incomingRequests = [PersonCard(id: "demo-riley", name: "Riley", username: "riley.runs")]
 

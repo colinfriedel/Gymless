@@ -127,6 +127,8 @@ extension Friends {
         var seen = Set<String>()
         found = found.filter { seen.insert($0.id).inserted && $0.id != myProfileID && blocked[$0.id] == nil }
         found = await removingBlockers(found)
+        let banned = await bannedIDs(found.map(\.id))
+        found = found.filter { !banned.contains($0.id) }
         return (found, found.isEmpty ? problem : nil)
     }
 
@@ -144,7 +146,7 @@ extension Friends {
     }
 
     /// Drops people who blocked you.
-    private func removingBlockers(_ cards: [PersonCard]) async -> [PersonCard] {
+    func removingBlockers(_ cards: [PersonCard]) async -> [PersonCard] {
         guard let me = myProfileID, !cards.isEmpty else { return cards }
         let ids = cards.map { Self.blockID(from: $0.id, to: me) }
         guard let results = try? await db.records(for: ids, desiredKeys: []) else { return cards }

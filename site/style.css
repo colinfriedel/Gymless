@@ -77,3 +77,6 @@ a:hover { text-decoration: underline; }
 }
 
 .summary h2 { margin-top: 18px; }
+
+/* Wording that still needs an answer before publishing. */
+mark.todo { background: #5a4a10; color: #ffe08a; border-radius: 4px; padding: 0 4px; }

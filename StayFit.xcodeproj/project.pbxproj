@@ -10,6 +10,7 @@
 		038A89A44D24F27F779DE371 /* TodayView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6F36EF98F8D5EC790E48013 /* TodayView.swift */; };
 		0763A158A1DC6A59F503C91C /* NameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF2531E447E1EA4906362F4 /* NameRules.swift */; };
 		0789C487BEBD20323BB9625B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C7FC57C88ECF8565B993C40D /* PrivacyInfo.xcprivacy */; };
+		0ACAAA7F8F85F2F9AAB22392 /* LeaderboardTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39033F091FB92E3925F01776 /* LeaderboardTests.swift */; };
 		1D4B1D44A07B60F3EFE5A582 /* FriendsDirectory.swift in Sources */ = {isa = PBXBuildFile; fileRef = CAEC62FE0C761E742A97CD16 /* FriendsDirectory.swift */; };
 		202ABFB7F709FDCAFE291404 /* NameRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECF2531E447E1EA4906362F4 /* NameRules.swift */; };
 		288D2CE36AF7C7A941B9B497 /* EntrySheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AC811AA0E511CEC0B8CE969 /* EntrySheet.swift */; };
@@ -23,11 +24,15 @@
 		569933F7E334D436BC6D0F27 /* AddFriendsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D7EAB11DF643DEDA6B933170 /* AddFriendsView.swift */; };
 		57B469B2A986694EE068AEEC /* NameRulesTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E39180C563D97D94E9519C7C /* NameRulesTests.swift */; };
 		602CE22B1409139BE23034CC /* GoalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */; };
+		606B21E9402CDA3C89D41041 /* Leaderboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A738006231842AE103FD39D8 /* Leaderboard.swift */; };
+		6152BC5EF07D6F3301D015E6 /* Leaderboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A738006231842AE103FD39D8 /* Leaderboard.swift */; };
 		63D70E1095A81A3886CFF3D2 /* StayFitWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E2D5F628376C56F1B040ABCE /* StayFitWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		81528DF1D8E724B086A04CCF /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89336CBA8773A70097F7C70 /* Models.swift */; };
+		82160673BACBA405C65A8495 /* LeaderboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E58BFC9413DCA9EEEEF2D83D /* LeaderboardView.swift */; };
 		828344D2485206D3263AE42C /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04D863865A29CD26C1947AF1 /* OnboardingView.swift */; };
 		84C3808819649D72639F4A5F /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7527F35F9525EF78C474E571 /* Backup.swift */; };
 		9BA9E92F89D1D5F93AAC1B01 /* TrainingStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E57502FAFCE11FE30DD7B8 /* TrainingStore.swift */; };
+		9C57581107CBCDDA8E45B5FF /* Leaderboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = A738006231842AE103FD39D8 /* Leaderboard.swift */; };
 		A2F6D839FAEA6C56C74340E2 /* GoalEngineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23B1237570AE870A728E5FF0 /* GoalEngineTests.swift */; };
 		A492D17BC0DCA3CEDB39CC5E /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3FC832ED8EF47843C5D0867 /* Theme.swift */; };
 		A7E7A1F44288E063FBF255FE /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D57C274D572AF629A1DAF889 /* SettingsView.swift */; };
@@ -39,6 +44,7 @@
 		D0A40C5E3D6E4AE74262EFFB /* GoalEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */; };
 		D5395250038C31EB1BAB28A0 /* XPInfoView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 93B8B9606B77430060FFC83C /* XPInfoView.swift */; };
 		EBD3186D04D5E6A41A37EDE1 /* HistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D8FF8BAC9833F1B67D74BEF /* HistoryView.swift */; };
+		F3C994A13961D599E80698F3 /* LeaderboardService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2F200B79206748A8462102F1 /* LeaderboardService.swift */; };
 		F5E46F3E92B068520CC66BED /* StayFitWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACE3E9CDDAF1D58B82F8808B /* StayFitWidgets.swift */; };
 /* End PBXBuildFile section */
 
@@ -73,8 +79,10 @@
 		1AC811AA0E511CEC0B8CE969 /* EntrySheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntrySheet.swift; sourceTree = "<group>"; };
 		220D9A6CBD7822EFFA31AB3F /* StayFit.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = StayFit.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		23B1237570AE870A728E5FF0 /* GoalEngineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalEngineTests.swift; sourceTree = "<group>"; };
+		2F200B79206748A8462102F1 /* LeaderboardService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardService.swift; sourceTree = "<group>"; };
 		331213CAE572B605C8E4A19E /* CelebrationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CelebrationView.swift; sourceTree = "<group>"; };
 		33A1ED78861C14BD325B91E4 /* StayFit.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StayFit.entitlements; sourceTree = "<group>"; };
+		39033F091FB92E3925F01776 /* LeaderboardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardTests.swift; sourceTree = "<group>"; };
 		3A28BF445AEC117DE0F6A30C /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		4D8FF8BAC9833F1B67D74BEF /* HistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistoryView.swift; sourceTree = "<group>"; };
 		5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GoalEngine.swift; sourceTree = "<group>"; };
@@ -88,6 +96,7 @@
 		93B8B9606B77430060FFC83C /* XPInfoView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = XPInfoView.swift; sourceTree = "<group>"; };
 		9D2B7E9FC12825C822A3A5D3 /* StayFitWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = StayFitWidgets.entitlements; sourceTree = "<group>"; };
 		A3FC832ED8EF47843C5D0867 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		A738006231842AE103FD39D8 /* Leaderboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Leaderboard.swift; sourceTree = "<group>"; };
 		ACE3E9CDDAF1D58B82F8808B /* StayFitWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StayFitWidgets.swift; sourceTree = "<group>"; };
 		B0E57502FAFCE11FE30DD7B8 /* TrainingStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingStore.swift; sourceTree = "<group>"; };
 		B6F36EF98F8D5EC790E48013 /* TodayView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayView.swift; sourceTree = "<group>"; };
@@ -100,6 +109,7 @@
 		D7EAB11DF643DEDA6B933170 /* AddFriendsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddFriendsView.swift; sourceTree = "<group>"; };
 		E2D5F628376C56F1B040ABCE /* StayFitWidgets.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = StayFitWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		E39180C563D97D94E9519C7C /* NameRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameRulesTests.swift; sourceTree = "<group>"; };
+		E58BFC9413DCA9EEEEF2D83D /* LeaderboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LeaderboardView.swift; sourceTree = "<group>"; };
 		ECF2531E447E1EA4906362F4 /* NameRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NameRules.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -119,6 +129,8 @@
 				C2D69CBEC41DAB5F88EFD368 /* FriendsView.swift */,
 				4D8FF8BAC9833F1B67D74BEF /* HistoryView.swift */,
 				5237D04B8623B8F997DA2A27 /* Info.plist */,
+				2F200B79206748A8462102F1 /* LeaderboardService.swift */,
+				E58BFC9413DCA9EEEEF2D83D /* LeaderboardView.swift */,
 				61EE8F092CBB36C2CC898AA9 /* LegacyMigration.swift */,
 				04D863865A29CD26C1947AF1 /* OnboardingView.swift */,
 				C7FC57C88ECF8565B993C40D /* PrivacyInfo.xcprivacy */,
@@ -138,6 +150,7 @@
 			isa = PBXGroup;
 			children = (
 				5073FF5A2B3F8875531D57F4 /* GoalEngine.swift */,
+				A738006231842AE103FD39D8 /* Leaderboard.swift */,
 				C89336CBA8773A70097F7C70 /* Models.swift */,
 				ECF2531E447E1EA4906362F4 /* NameRules.swift */,
 			);
@@ -169,6 +182,7 @@
 			isa = PBXGroup;
 			children = (
 				23B1237570AE870A728E5FF0 /* GoalEngineTests.swift */,
+				39033F091FB92E3925F01776 /* LeaderboardTests.swift */,
 				E39180C563D97D94E9519C7C /* NameRulesTests.swift */,
 			);
 			path = Tests;
@@ -303,6 +317,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				602CE22B1409139BE23034CC /* GoalEngine.swift in Sources */,
+				606B21E9402CDA3C89D41041 /* Leaderboard.swift in Sources */,
 				81528DF1D8E724B086A04CCF /* Models.swift in Sources */,
 				0763A158A1DC6A59F503C91C /* NameRules.swift in Sources */,
 				F5E46F3E92B068520CC66BED /* StayFitWidgets.swift in Sources */,
@@ -315,6 +330,8 @@
 			files = (
 				C6900393311029FA8DBB57C2 /* GoalEngine.swift in Sources */,
 				A2F6D839FAEA6C56C74340E2 /* GoalEngineTests.swift in Sources */,
+				6152BC5EF07D6F3301D015E6 /* Leaderboard.swift in Sources */,
+				0ACAAA7F8F85F2F9AAB22392 /* LeaderboardTests.swift in Sources */,
 				47CEAFC4443FA68A4977A742 /* NameRules.swift in Sources */,
 				57B469B2A986694EE068AEEC /* NameRulesTests.swift in Sources */,
 			);
@@ -335,6 +352,9 @@
 				52CC56F687E775F9B3507A6D /* FriendsView.swift in Sources */,
 				D0A40C5E3D6E4AE74262EFFB /* GoalEngine.swift in Sources */,
 				EBD3186D04D5E6A41A37EDE1 /* HistoryView.swift in Sources */,
+				9C57581107CBCDDA8E45B5FF /* Leaderboard.swift in Sources */,
+				F3C994A13961D599E80698F3 /* LeaderboardService.swift in Sources */,
+				82160673BACBA405C65A8495 /* LeaderboardView.swift in Sources */,
 				48B3FD125980CF8F97865503 /* LegacyMigration.swift in Sources */,
 				32F6DD2B47EF6366BD4818CC /* Models.swift in Sources */,
 				202ABFB7F709FDCAFE291404 /* NameRules.swift in Sources */,

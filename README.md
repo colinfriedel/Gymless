@@ -161,6 +161,21 @@ CloudKit Console (Development → Indexes), add:
 
 Deploy the schema to Production before shipping a build that uses it, or Release builds can't save usernames.
 
+### Leaderboard
+
+Opt-in, from the Leaderboard tab in Friends or Edit profile. Each person who joins writes one `Board` record
+(`board-<profileID>`) with their name, username, level, streak, total XP, this week's XP and the ISO week key
+(`2026-W51`). "This week" is XP earned on days Monday to Sunday in the person's own time zone; achievement XP
+only counts toward all time. The app reads the top 100 sorted by `weekXP` (filtered to this week's key) or
+`totalXP`. Add these indexes in the CloudKit Console:
+
+- `Board`: `totalXP` QUERYABLE and SORTABLE, `weekXP` SORTABLE, `weekKey` QUERYABLE, `recordName` QUERYABLE
+
+Scores are self-reported, so the app can't stop a modified client from posting a fake score. To remove someone
+from the leaderboard and search, create a `Ban` record in the Public database with record name
+`ban-<their profile ID>` (find the ID on their `Board` or `Report` record). Their app keeps working; they just
+stop appearing to others.
+
 Friend request notifications are CloudKit query subscriptions, so the app has the Push Notifications
 entitlement (`aps-environment`). "Delete Friends account" (Friends menu and Settings) removes the profile,
 photo, username, requests, replies, kudos, blocks and invites the person created, plus their subscriptions.

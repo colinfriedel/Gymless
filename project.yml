@@ -82,6 +82,7 @@ targets:
       - Tests
       - path: Shared/GoalEngine.swift
       - path: Shared/NameRules.swift
+      - path: Shared/Leaderboard.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.colinfriedel.StayFitTests
