@@ -40,7 +40,9 @@ a:hover { text-decoration: underline; }
 .hero h1 { font-size: clamp(32px, 7vw, 46px); line-height: 1.1; margin: 22px 0 8px; letter-spacing: -0.02em; }
 .hero h1 span { color: var(--muted); font-weight: 600; }
 .hero p { color: var(--muted); font-size: 19px; max-width: 520px; margin: 14px auto 0; }
-.badge { display: inline-block; margin-top: 26px; padding: 10px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); font-size: 15px; }
+.store { display: inline-block; margin-top: 28px; padding: 14px 28px; border-radius: 999px; background: var(--green); color: #06210f; font-size: 17px; font-weight: 700; box-shadow: 0 8px 30px rgba(56, 206, 110, 0.25); }
+.store:hover { text-decoration: none; filter: brightness(1.08); }
+.hero .note { display: block; margin-top: 12px; color: var(--muted); font-size: 14px; }
 
 .shots { display: flex; justify-content: center; gap: 22px; padding: 8px 0 56px; }
 .shots img { width: min(44%, 260px); height: auto; border-radius: 28px; border: 1px solid var(--line); }
