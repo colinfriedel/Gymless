@@ -13,6 +13,15 @@ struct FriendProfile: Codable, Identifiable, Equatable {
         var target: Int
     }
 
+    /// All-time numbers for one exercise.
+    struct RecordLine: Codable, Equatable, Hashable {
+        var name: String
+        var symbol: String
+        var colorIndex: Int
+        var lifetime: Int
+        var bestSet: Int
+    }
+
     struct Badge: Codable, Equatable, Hashable {
         var id: String
         var title: String
@@ -45,6 +54,8 @@ struct FriendProfile: Codable, Identifiable, Equatable {
     var activities: [String]?
     /// Username without the @. Optional so older profiles still decode.
     var username: String?
+    /// Lifetime reps and best set per exercise. Optional so older profiles still decode.
+    var records: [RecordLine]?
 
     static func dayKey(for date: Date) -> String {
         let f = DateFormatter()
@@ -454,7 +465,16 @@ final class Friends {
                 : ActivityKind.allCases.compactMap { k in
                     store.todayActivityAmounts[k].map { "\(k.name) \(ActivityFormat.amount($0, k, short: true))" }
                 },
-            username: username)
+            username: username, records: recordLines(store: store))
+    }
+
+    /// Current exercises, plus removed ones that have reps logged.
+    static func recordLines(store: TrainingStore) -> [FriendProfile.RecordLine] {
+        let lifetime = store.progress.lifetime, best = store.progress.bestEntry
+        return store.allExercises.filter { $0.isActive || lifetime[$0.key, default: 0] > 0 }.map {
+            FriendProfile.RecordLine(name: $0.name, symbol: $0.symbol, colorIndex: $0.colorIndex,
+                                     lifetime: lifetime[$0.key, default: 0], bestSet: best[$0.key, default: 0])
+        }
     }
 
     // MARK: - Photo
