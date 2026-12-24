@@ -15,6 +15,8 @@ enum Theme {
         Color(red: 1.0, green: 0.5, blue: 0.8),    // pink
     ]
 
+    static func color(_ index: Int) -> Color { palette[((index % palette.count) + palette.count) % palette.count] }
+
     static let symbols = [
         "figure.climbing", "figure.strengthtraining.functional", "figure.core.training",
         "figure.strengthtraining.traditional", "figure.cross.training", "figure.step.training",
@@ -24,7 +26,7 @@ enum Theme {
 }
 
 extension Exercise {
-    var color: Color { Theme.palette[((colorIndex % Theme.palette.count) + Theme.palette.count) % Theme.palette.count] }
+    var color: Color { Theme.color(colorIndex) }
 }
 
 /// Starting suggestions offered in onboarding and when adding an exercise.

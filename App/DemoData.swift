@@ -29,6 +29,7 @@ enum DemoData {
         try? context.delete(model: TrainingDay.self)
         try? context.delete(model: Exercise.self)
         try? context.delete(model: GoalChange.self)
+        try? context.delete(model: ActivityLog.self)
         try? context.delete(model: PlayerProgress.self)
         try? context.delete(model: Preferences.self)
 
@@ -65,7 +66,10 @@ enum DemoData {
         let setSize = [pull.key: 9...14, push.key: 20...32, squat.key: 25...35]
         for back in stride(from: 104, through: 1, by: -1) {
             // Rest days and a few short days early on; the last 61 days are a straight run.
-            if back > 61 && (back % 5 == 0 || back % 7 == 3) { continue }
+            if back > 61 && (back % 5 == 0 || back % 7 == 3) {
+                if back % 2 == 0 { context.insert(ActivityLog(day: engine.addDays(-back, to: today), kind: .run, amount: 3)) }
+                continue
+            }
             let short = back > 61 && back % 9 == 4
             let date = engine.addDays(-back, to: today)
             let targets = date < firstRaise ? start : date < secondRaise ? middle : full
@@ -190,7 +194,12 @@ enum DemoData {
                                  completion: goal == 0 ? 0 : Double(reps) / Double(goal), cleared: done,
                                  clearedAt: done ? engine.startOfDay(day).addingTimeInterval(Double(minutes) * 60) : nil,
                                  exercises: exercises, achievements: badges(ids), achievementTotal: 40, updatedAt: .now,
-                                 title: GoalEngine.displayTitle(chosen: nil, level: level), photoID: nil)
+                                 title: GoalEngine.displayTitle(chosen: nil, level: level), photoID: nil,
+                                 // Dev stands in for a friend on an older version, which doesn't share records.
+                                 records: id == "demo-dev" ? nil : exercises.map {
+                                     FriendProfile.RecordLine(name: $0.name, symbol: $0.symbol, colorIndex: $0.colorIndex,
+                                                              lifetime: $0.target * days, bestSet: $0.target / 4)
+                                 })
         }
         return [
             profile("demo-maya", "Maya", streak: 63, best: 63, level: 21, xp: 0, cleared: 71, done: true, at: 7 * 60 + 12,

@@ -9,8 +9,8 @@ settings:
     DEVELOPMENT_TEAM: 7JB6DQH6B7
     CODE_SIGN_STYLE: Automatic
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "12"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "13"
     TARGETED_DEVICE_FAMILY: "1"
 targets:
   StayFit:
@@ -85,6 +85,7 @@ targets:
       - path: Shared/GoalEngine.swift
       - path: Shared/NameRules.swift
       - path: Shared/Leaderboard.swift
+      - path: Shared/HistoryLayout.swift
     settings:
       base:
         TARGETED_DEVICE_FAMILY: "1"

@@ -9,7 +9,7 @@ iPhone app for a daily rep goal: pick your exercises and daily targets, log reps
 - `App/` holds the app itself:
   - Today
   - entry sheet
-  - History
+  - History: training days and rest days (last 16 weeks), records, daily totals and achievements. The tiles can be reordered (`Shared/HistoryLayout.swift`).
   - Settings and the exercise editor
   - onboarding
   - reminders
@@ -72,7 +72,7 @@ Optional extra XP on rest days. They never count toward a goal or the streak, an
 
 ## Friends (CloudKit)
 
-Friends share a small summary through the public database of the iCloud container `iCloud.com.colinfriedel.StayFit`: name, streak, level, today's reps per exercise, and achievements. The workout database itself stays on the phone (`cloudKitDatabase: .none`).
+Friends share a small summary through the public database of the iCloud container `iCloud.com.colinfriedel.StayFit`: name, streak, level, today's reps per exercise, records (lifetime reps and best set per exercise), and achievements. The workout database itself stays on the phone (`cloudKitDatabase: .none`).
 
 There are six record types. Every record is fetched by its ID, so no query indexes are needed.
 

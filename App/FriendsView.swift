@@ -111,7 +111,7 @@ struct FriendsView: View {
                     VStack(spacing: 12) {
                         Image(systemName: "person.2.fill").font(.largeTitle).foregroundStyle(Theme.done)
                         Text("Add your first friend").font(.headline)
-                        Text("Search for their username or invite them. Once you're friends, you'll see each other's streaks, today's progress and achievements.")
+                        Text("Search for their username or invite them. Once you're friends, you'll see each other's streaks, today's progress, records and achievements.")
                             .font(.subheadline).foregroundStyle(.secondary).multilineTextAlignment(.center)
                         Button("Add friends", systemImage: "person.badge.plus") { showAdd = true }
                             .buttonStyle(.borderedProminent)
@@ -195,7 +195,7 @@ struct FriendsSetupView: View {
                     .foregroundStyle(Theme.done)
                     .padding(.top, 24)
                 Text("Train with friends").font(.title.bold())
-                Text("See each other's streaks, today's progress and achievements. Only people you accept as friends can see your progress.")
+                Text("See each other's streaks, today's progress, records and achievements. Only people you accept as friends can see your progress.")
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
 
@@ -511,7 +511,7 @@ struct FriendDetailView: View {
                     }
                 } else {
                     ForEach(profile.exercises, id: \.self) { e in
-                        let color = Theme.palette[((e.colorIndex % Theme.palette.count) + Theme.palette.count) % Theme.palette.count]
+                        let color = Theme.color(e.colorIndex)
                         VStack(alignment: .leading, spacing: 6) {
                             HStack {
                                 Label(e.name, systemImage: e.symbol).foregroundStyle(color)
@@ -553,6 +553,12 @@ struct FriendDetailView: View {
                 }
             }
 
+            Section("Records") {
+                RecordsGrid(records: profile.records, daysCleared: profile.daysCleared,
+                            longestStreak: profile.longestStreak, totalXP: profile.totalXP, level: profile.level)
+                    .padding(.vertical, 4)
+            }
+
             Section {
                 if profile.achievements.isEmpty {
                     Text("No achievements yet").foregroundStyle(.secondary)
@@ -575,9 +581,6 @@ struct FriendDetailView: View {
                 Text("Achievements · \(profile.achievements.count) of \(profile.achievementTotal)")
             }
 
-            Section {
-                HStack { Text("Total XP"); Spacer(); Text(profile.totalXP.formatted()).monospacedDigit() }
-            }
         }
         .navigationTitle(isMe ? "You" : profile.name)
         .navigationBarTitleDisplayMode(.inline)
